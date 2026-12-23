@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A spore print, its gills read as a radar screen. -->
+  <circle cx="32" cy="32" r="32" fill="#0c2521"/>
+  <circle cx="32" cy="32" r="17" fill="none" stroke="#dcebe3" stroke-width="22" stroke-dasharray="1.5 2.95" opacity=".6"/>
+  <path d="M32 32V4a28 28 0 0 1 24.25 14z" fill="#ff8a52"/>
+  <circle cx="32" cy="32" r="4.5" fill="#0c2521"/>
+</svg>

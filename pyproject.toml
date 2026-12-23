@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sporadar"
+version = "0.1.0"
+description = "Maps the likely mushroom spots of a French department from open geodata."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "numpy>=2.1",
+    "pillow>=11",
+    "pyogrio>=0.10",
+    "pyproj>=3.7",
+    "rasterio>=1.4",
+    "requests>=2.32",
+    "scipy>=1.14",
+    "shapely>=2.1",
+    "truststore>=0.10",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+sporadar = "sporadar.__main__:main"
+
+[project.optional-dependencies]
+dev = ["httpx2>=2", "pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sporadar = ["web/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = '-q -m "not live"'
+markers = ["live: calls the real public data services (opt-in with -m live)"]

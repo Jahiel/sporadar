@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sporadar</title>
+<meta name="description" content="Les coins à champignons probables d'un département français : carte, coordonnées, espèces et périodes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="#"><img src="favicon.svg" alt="" width="44" height="44">Sporadar</a>
+    <form id="ask">
+      <label for="dep">Département</label>
+      <input id="dep" list="deps" placeholder="13 ou Vosges" autocomplete="off" enterkeyhint="go" required aria-describedby="ask-error">
+      <datalist id="deps"></datalist>
+      <button class="btn">Analyser</button>
+    </form>
+  </div>
+  <p id="ask-error" role="alert"></p>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <dl class="facts" id="facts" hidden></dl>
+</div></header>
+
+<main>
+<section class="app" id="carte" aria-label="Carte et liste des coins">
+  <div class="panel">
+    <div id="home" class="pad" hidden></div>
+    <div id="run" class="pad" hidden></div>
+    <div id="browse" hidden>
+      <div class="filters">
+        <label>Espèce<select id="f-species"></select></label>
+        <label>Période<select id="f-when"></select></label>
+        <div class="chips" id="f-habitat" role="group" aria-label="Milieu"></div>
+        <p class="note" id="f-note" aria-live="polite"></p>
+      </div>
+      <div id="list"></div>
+      <div class="pad"><button class="btn plain" id="copy-all" type="button">Copier toutes les coordonnées</button></div>
+    </div>
+    <div id="detail" class="pad" hidden></div>
+  </div>
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="Carte, la liste donne les mêmes lieux"></div>
+    <div class="layers" id="layers" hidden>
+      <label>Fond<select id="l-base"></select></label>
+      <label>Calque<select id="l-over"></select></label>
+    </div>
+    <div class="legend" id="legend" hidden></div>
+  </div>
+</section>
+
+<div id="more" hidden>
+<section class="s"><div class="wrap">
+  <h2>Quand y aller</h2>
+  <p id="when-text"></p>
+  <div class="scale">
+    <span><i class="clim"></i><span id="clim-scale"></span></span>
+    <span><i class="occ"></i>observations, du creux au pic de l'espèce</span>
+    <span><i class="tox"></i>idem pour les toxiques</span>
+  </div>
+  <table class="cal" id="calendar"></table>
+  <p class="mute">Météo : part des années depuis 2001 où la règle de pluie et de température est remplie. Observations : relevés datés de GBIF dans la région, ou plus loin quand ils manquent. Elles suivent aussi les sorties des observateurs, pas seulement les champignons.</p>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <h2>Ce que vous pouvez trouver</h2>
+  <p>Ces repères aident à choisir où chercher. Ils ne suffisent pas pour identifier un champignon : faites contrôler votre récolte.</p>
+  <div class="species" id="species"></div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <h2>Avant de cueillir et de manger</h2>
+  <div class="two">
+    <div><h3>Règles de cueillette</h3><ul>
+      <li>En forêt publique, la cueillette familiale est tolérée jusqu'à 5 litres par personne et par jour. Au-delà de 10 litres sans autorisation, c'est un délit.</li>
+      <li>En terrain privé, il faut l'accord du propriétaire. Un coin sans nom de forêt est probablement privé.</li>
+      <li>Un arrêté municipal ou préfectoral peut limiter les jours, les quantités ou les espèces : demandez à la mairie.</li>
+      <li>La cueillette est interdite dans la plupart des réserves naturelles et réglementée dans les parcs nationaux. Ces zones sont exclues du calcul.</li>
+      <li>En été, l'accès aux massifs peut fermer pour risque d'incendie, surtout dans le Sud. Regardez le site de la préfecture.</li>
+    </ul></div>
+    <div><h3>Sécurité</h3><ul>
+      <li>Faites contrôler toute la récolte par un pharmacien formé ou une association de mycologie. Une application ne suffit pas.</li>
+      <li>Ne mangez jamais un champignon sauvage cru. Cuisez chaque espèce à part : 20 à 30 minutes à la poêle, ou 15 minutes à l'eau bouillante en jetant l'eau.</li>
+      <li>Pas plus de 150 à 200 g par adulte et par semaine. Jamais pour un jeune enfant.</li>
+      <li>Ne cueillez pas au bord des routes ni près d'un site industriel. Photographiez la récolte avant de la cuire.</li>
+      <li>Sur l'ancien front de 14-18, du Nord aux Vosges, des obus restent dans le sol des forêts : respectez les fermetures et ne touchez à aucun objet métallique.</li>
+      <li>En automne, la chasse est ouverte : portez un vêtement voyant.</li>
+    </ul>
+    <p class="warn"><strong>En cas de symptômes</strong>, même plus de 12 heures après le repas : centre antipoison, <a href="tel:+33145425959">01 45 42 59 59</a>. En cas de détresse vitale : 15 ou 112. Gardez les restes.</p></div>
+  </div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <h2>À quel point s'y fier</h2>
+  <p>Le calcul est comparé aux observations précises du département. Le score dit combien de fois un lieu où l'espèce a vraiment été vue obtient un meilleur indice qu'un point naturel tiré au hasard : 50 % vaut une pièce lancée en l'air, 100 % serait parfait.</p>
+  <table class="t" id="checks"></table>
+  <p id="unchecked"></p>
+  <p id="rule-check"></p>
+  <p>Les préférences d'arbres et de roches viennent de l'écologie connue et de 3 000 observations réparties en France. Une partie a pu servir aussi au test ci-dessus : ces scores sont un peu flatteurs.</p>
+  <h3>Données de cette analyse</h3>
+  <ul id="data"></ul>
+  <p><button class="btn plain" id="again" type="button">Refaire l'analyse</button></p>
+  <h3>Sources</h3>
+  <ul class="src">
+    <li><a href="https://geoservices.ign.fr/lidarhd">IGN</a> : LiDAR HD, BD Forêt, BD TOPO, Admin Express et fonds de carte</li>
+    <li><a href="https://infoterre.brgm.fr/">BRGM</a> : carte géologique harmonisée au 1/50 000</li>
+    <li><a href="https://dataspace.copernicus.eu/">Copernicus</a> : images Sentinel-2</li>
+    <li><a href="https://inpn.mnhn.fr/">INPN</a> : espaces protégés</li>
+    <li><a href="https://meteo.data.gouv.fr/">Météo-France</a> : pluie et température quotidiennes</li>
+    <li><a href="https://open-meteo.com/">Open-Meteo</a> : prévision à 16 jours</li>
+    <li><a href="https://www.gbif.org/">GBIF</a> : observations de champignons</li>
+    <li><a href="https://www.service-public.gouv.fr/particuliers/actualites/A15186?lang=fr">Service Public</a> et <a href="https://sante.gouv.fr/prevention-des-intoxications-par-les-champignons">ministère de la Santé</a> : cueillette et intoxications</li>
+  </ul>
+</div></section>
+</div>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<noscript>Sporadar a besoin de JavaScript.</noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
